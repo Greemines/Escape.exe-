@@ -16,6 +16,7 @@
             exitCode = string.Concat(GameSession.Digits);
             ShowCollectedDigits();
 
+            GameSession.ResetWrongAnswers();
             lblPlayer.Text = "Player: " + GameSession.PlayerName;
             progressTime.Maximum = GameSession.TotalSeconds;
             UpdateTime();
@@ -98,7 +99,15 @@
             }
             else
             {
-                lblMessage.Text = "ACCESS DENIED. Wrong code. Try again.";
+                bool penalty = GameSession.RegisterWrongAnswer();
+                if (penalty)
+                {
+                    lblMessage.Text = "ACCESS DENIED. 3 wrong codes: -30 seconds!";
+                }
+                else
+                {
+                    lblMessage.Text = "ACCESS DENIED. Wrong code. Try again.";
+                }
                 txtCode.SelectAll();
                 txtCode.Focus();
             }

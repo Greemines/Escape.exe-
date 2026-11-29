@@ -10,6 +10,7 @@
             InitializeComponent();
             Load += CaesarCipherForm_Load;
             FormClosed += CaesarCipherForm_FormClosed;
+            btnHint.Click += btnHint_Click;
         }
 
         private void CaesarCipherForm_Load(object? sender, EventArgs e)
@@ -27,10 +28,12 @@
                 lblClue.Text = "Clue: each letter was shifted forward by " + shift + " places.";
             }
 
+            GameSession.ResetWrongAnswers();
             lblPlayer.Text = "Player: " + GameSession.PlayerName;
             progressTime.Maximum = GameSession.TotalSeconds;
             UpdateTime();
             UpdateDigits();
+            UpdateHintButton();
 
             GameSession.TimeChanged += UpdateTime;
             GameSession.TimeUp += OnTimeUp;
@@ -66,6 +69,25 @@
                 }
             }
             lblDigits.Text = text;
+        }
+
+        private void UpdateHintButton()
+        {
+            btnHint.Text = "HINT (" + GameSession.HintsLeft + ")";
+            btnHint.Enabled = GameSession.HintsLeft > 0;
+        }
+
+        private void btnHint_Click(object? sender, EventArgs e)
+        {
+            if (!GameSession.TryUseHint())
+            {
+                lblMessage.Text = "No hints left.";
+                UpdateHintButton();
+                return;
+            }
+
+            UpdateHintButton();
+            MessageBox.Show("Move each letter BACK by " + shift + " in the alphabet.\nThe word has " + answer.Length + " letters and starts with \"" + answer.Substring(0, 1) + "\".", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void txtAnswer_KeyDown(object? sender, KeyEventArgs e)
@@ -111,7 +133,15 @@
             }
             else
             {
-                lblMessage.Text = "Wrong word. Try again.";
+                bool penalty = GameSession.RegisterWrongAnswer();
+                if (penalty)
+                {
+                    lblMessage.Text = "Wrong word. 3 wrong answers: -30 seconds!";
+                }
+                else
+                {
+                    lblMessage.Text = "Wrong word. Try again.";
+                }
                 txtAnswer.SelectAll();
                 txtAnswer.Focus();
             }

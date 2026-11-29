@@ -3,6 +3,9 @@
 public static class GameSession
 {
     public const int TotalSeconds = 900;
+    public const int MaxHints = 3;
+    public const int PenaltySeconds = 30;
+    public const int WrongAnswersPerPenalty = 3;
 
     private static readonly System.Windows.Forms.Timer gameTimer = CreateTimer();
 
@@ -14,6 +17,7 @@ public static class GameSession
     public static int[] Digits { get; set; } = new int[5];
 
     public static int TimeTaken => TotalSeconds - TimeLeft;
+    public static int HintsLeft => MaxHints - HintsUsed;
 
     public static event Action? TimeChanged;
     public static event Action? TimeUp;
@@ -50,6 +54,47 @@ public static class GameSession
             seconds = 0;
         }
         return $"{seconds / 60:00}:{seconds % 60:00}";
+    }
+
+    public static bool TryUseHint()
+    {
+        if (HintsUsed >= MaxHints)
+        {
+            return false;
+        }
+        HintsUsed++;
+        return true;
+    }
+
+    public static void ResetWrongAnswers()
+    {
+        WrongAnswers = 0;
+    }
+
+    public static bool RegisterWrongAnswer()
+    {
+        WrongAnswers++;
+
+        if (WrongAnswers % WrongAnswersPerPenalty != 0)
+        {
+            return false;
+        }
+
+        TimeLeft -= PenaltySeconds;
+        if (TimeLeft < 0)
+        {
+            TimeLeft = 0;
+        }
+
+        TimeChanged?.Invoke();
+
+        if (TimeLeft == 0)
+        {
+            gameTimer.Stop();
+            TimeUp?.Invoke();
+        }
+
+        return true;
     }
 
     private static void GameTimer_Tick(object? sender, EventArgs e)

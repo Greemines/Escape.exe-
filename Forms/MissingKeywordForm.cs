@@ -9,6 +9,7 @@
             InitializeComponent();
             Load += MissingKeywordForm_Load;
             FormClosed += MissingKeywordForm_FormClosed;
+            btnHint.Click += btnHint_Click;
         }
 
         private void MissingKeywordForm_Load(object? sender, EventArgs e)
@@ -18,10 +19,12 @@
             cmbKeyword.Items.Clear();
             cmbKeyword.Items.AddRange(PuzzleBank.ShuffleOptions(question.Options));
 
+            GameSession.ResetWrongAnswers();
             lblPlayer.Text = "Player: " + GameSession.PlayerName;
             progressTime.Maximum = GameSession.TotalSeconds;
             UpdateTime();
             UpdateDigits();
+            UpdateHintButton();
 
             GameSession.TimeChanged += UpdateTime;
             GameSession.TimeUp += OnTimeUp;
@@ -59,6 +62,26 @@
             lblDigits.Text = text;
         }
 
+        private void UpdateHintButton()
+        {
+            btnHint.Text = "HINT (" + GameSession.HintsLeft + ")";
+            btnHint.Enabled = GameSession.HintsLeft > 0;
+        }
+
+        private void btnHint_Click(object? sender, EventArgs e)
+        {
+            if (!GameSession.TryUseHint())
+            {
+                lblMessage.Text = "No hints left.";
+                UpdateHintButton();
+                return;
+            }
+
+            UpdateHintButton();
+            string firstLetter = question.Answer.Substring(0, 1);
+            MessageBox.Show("The missing keyword starts with \"" + firstLetter + "\" and has " + question.Answer.Length + " letters.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
         private void btnSubmit_Click(object sender, EventArgs e)
         {
             if (cmbKeyword.SelectedItem == null)
@@ -79,7 +102,15 @@
             }
             else
             {
-                lblMessage.Text = "Wrong keyword. Try again.";
+                bool penalty = GameSession.RegisterWrongAnswer();
+                if (penalty)
+                {
+                    lblMessage.Text = "Wrong keyword. 3 wrong answers: -30 seconds!";
+                }
+                else
+                {
+                    lblMessage.Text = "Wrong keyword. Try again.";
+                }
             }
         }
 

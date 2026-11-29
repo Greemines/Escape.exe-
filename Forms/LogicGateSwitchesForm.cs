@@ -11,6 +11,7 @@
             InitializeComponent();
             Load += LogicGateSwitchesForm_Load;
             FormClosed += LogicGateSwitchesForm_FormClosed;
+            btnHint.Click += btnHint_Click;
         }
 
         private void LogicGateSwitchesForm_Load(object? sender, EventArgs e)
@@ -21,10 +22,12 @@
             lblL3.Text = circuit.LampText[2];
             UpdateLamps();
 
+            GameSession.ResetWrongAnswers();
             lblPlayer.Text = "Player: " + GameSession.PlayerName;
             progressTime.Maximum = GameSession.TotalSeconds;
             UpdateTime();
             UpdateDigits();
+            UpdateHintButton();
 
             GameSession.TimeChanged += UpdateTime;
             GameSession.TimeUp += OnTimeUp;
@@ -60,6 +63,26 @@
                 }
             }
             lblDigits.Text = text;
+        }
+
+        private void UpdateHintButton()
+        {
+            btnHint.Text = "HINT (" + GameSession.HintsLeft + ")";
+            btnHint.Enabled = GameSession.HintsLeft > 0;
+        }
+
+        private void btnHint_Click(object? sender, EventArgs e)
+        {
+            if (!GameSession.TryUseHint())
+            {
+                lblMessage.Text = "No hints left.";
+                UpdateHintButton();
+                return;
+            }
+
+            UpdateHintButton();
+            string state = circuit.Answer[0] ? "ON" : "OFF";
+            MessageBox.Show("Switch A should be " + state + ".\nNow work out B, C and D from the lamp formulas.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private bool[] GetLampStates()
@@ -109,7 +132,15 @@
             }
             else
             {
-                lblMessage.Text = "Not all lamps are green. Try again.";
+                bool penalty = GameSession.RegisterWrongAnswer();
+                if (penalty)
+                {
+                    lblMessage.Text = "Not all lamps are green. 3 wrong answers: -30 seconds!";
+                }
+                else
+                {
+                    lblMessage.Text = "Not all lamps are green. Try again.";
+                }
             }
         }
 

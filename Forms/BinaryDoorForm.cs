@@ -9,6 +9,7 @@
             InitializeComponent();
             Load += BinaryDoorForm_Load;
             FormClosed += BinaryDoorForm_FormClosed;
+            btnHint.Click += btnHint_Click;
         }
 
         private void BinaryDoorForm_Load(object? sender, EventArgs e)
@@ -16,10 +17,12 @@
             answer = PuzzleBank.GenerateBinaryNumber();
             lblBinary.Text = PuzzleBank.ToFourBitBinary(answer);
 
+            GameSession.ResetWrongAnswers();
             lblPlayer.Text = "Player: " + GameSession.PlayerName;
             progressTime.Maximum = GameSession.TotalSeconds;
             UpdateTime();
             UpdateDigits();
+            UpdateHintButton();
 
             GameSession.TimeChanged += UpdateTime;
             GameSession.TimeUp += OnTimeUp;
@@ -55,6 +58,26 @@
                 }
             }
             lblDigits.Text = text;
+        }
+
+        private void UpdateHintButton()
+        {
+            btnHint.Text = "HINT (" + GameSession.HintsLeft + ")";
+            btnHint.Enabled = GameSession.HintsLeft > 0;
+        }
+
+        private void btnHint_Click(object? sender, EventArgs e)
+        {
+            if (!GameSession.TryUseHint())
+            {
+                lblMessage.Text = "No hints left.";
+                UpdateHintButton();
+                return;
+            }
+
+            UpdateHintButton();
+            string evenOdd = answer % 2 == 0 ? "EVEN" : "ODD";
+            MessageBox.Show("From left to right the places are worth 8, 4, 2, 1.\nAdd the values where the door shows a 1.\nThe answer is an " + evenOdd + " number.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void txtAnswer_KeyDown(object? sender, KeyEventArgs e)
@@ -100,7 +123,15 @@
             }
             else
             {
-                lblMessage.Text = "Wrong number. Try again.";
+                bool penalty = GameSession.RegisterWrongAnswer();
+                if (penalty)
+                {
+                    lblMessage.Text = "Wrong number. 3 wrong answers: -30 seconds!";
+                }
+                else
+                {
+                    lblMessage.Text = "Wrong number. Try again.";
+                }
                 txtAnswer.SelectAll();
                 txtAnswer.Focus();
             }
