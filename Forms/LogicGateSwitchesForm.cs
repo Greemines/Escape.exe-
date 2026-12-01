@@ -50,7 +50,7 @@
 
         private void UpdateDigits()
         {
-            string text = "Code:";
+            string text = "Found:";
             for (int i = 0; i < GameSession.Digits.Length; i++)
             {
                 if (i < GameSession.RoomsSolved)
@@ -127,7 +127,7 @@
                 GameSession.RoomsSolved++;
                 UpdateDigits();
                 int digit = GameSession.Digits[GameSession.RoomsSolved - 1];
-                MessageBox.Show("Correct! All lamps are green.\nCode digit: " + digit, "Room 4 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Correct! All lamps are green.\nDigit found: " + digit, "Room 4 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 GoTo(new AlgorithmTraceForm());
             }
             else

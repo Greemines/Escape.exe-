@@ -13,8 +13,9 @@
 
         private void FinalRoomForm_Load(object? sender, EventArgs e)
         {
-            exitCode = string.Concat(GameSession.Digits);
-            ShowCollectedDigits();
+            exitCode = string.Concat(GameSession.ExitCode);
+            ShowFoundDigits();
+            ShowLockClues();
 
             GameSession.ResetWrongAnswers();
             lblPlayer.Text = "Player: " + GameSession.PlayerName;
@@ -25,7 +26,7 @@
             GameSession.TimeUp += OnTimeUp;
         }
 
-        private void ShowCollectedDigits()
+        private void ShowFoundDigits()
         {
             string text = "";
             for (int i = 0; i < GameSession.Digits.Length; i++)
@@ -40,6 +41,17 @@
                 }
             }
             lblCollected.Text = text.Trim();
+        }
+
+        private void ShowLockClues()
+        {
+            List<LockClue> clues = PuzzleBank.BuildLockClues(GameSession.ExitCode);
+            string text = "";
+            foreach (LockClue clue in clues)
+            {
+                text += clue.Guess + "  ->  " + clue.Description + "\n";
+            }
+            lblClues.Text = text.TrimEnd();
         }
 
         private void UpdateTime()
@@ -90,6 +102,14 @@
                 return;
             }
 
+            if (!input.OrderBy(c => c).SequenceEqual(exitCode.OrderBy(c => c)))
+            {
+                lblMessage.Text = "Use only the 5 digits you found, each one once.";
+                txtCode.SelectAll();
+                txtCode.Focus();
+                return;
+            }
+
             if (input == exitCode)
             {
                 GameSession.StopTimer();
@@ -106,7 +126,7 @@
                 }
                 else
                 {
-                    lblMessage.Text = "ACCESS DENIED. Wrong code. Try again.";
+                    lblMessage.Text = "ACCESS DENIED. Wrong order. Check the clues again.";
                 }
                 txtCode.SelectAll();
                 txtCode.Focus();

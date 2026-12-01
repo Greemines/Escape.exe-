@@ -28,6 +28,34 @@ public class LogicCircuit
     }
 }
 
+public class LockClue
+{
+    public string Guess { get; }
+    public int CorrectPlaces { get; }
+
+    public LockClue(string guess, int correctPlaces)
+    {
+        Guess = guess;
+        CorrectPlaces = correctPlaces;
+    }
+
+    public string Description
+    {
+        get
+        {
+            if (CorrectPlaces == 0)
+            {
+                return "No digit is in its right place";
+            }
+            if (CorrectPlaces == 1)
+            {
+                return "One digit is in its right place";
+            }
+            return CorrectPlaces + " digits are in their right places";
+        }
+    }
+}
+
 public static class PuzzleBank
 {
     public static Random Rng { get; } = new Random();
@@ -103,14 +131,99 @@ public static class PuzzleBank
         "METHOD", "OBJECT", "BINARY", "SYNTAX", "COMPILE"
     };
 
-    public static int[] GenerateDigits()
+    public static int[] GenerateExitCode()
     {
-        int[] digits = new int[5];
+        return Enumerable.Range(0, 10).OrderBy(n => Rng.Next()).Take(5).ToArray();
+    }
+
+    public static int[] ShuffleDigits(int[] code)
+    {
+        int[] shuffled = code.OrderBy(n => Rng.Next()).ToArray();
+        while (shuffled.SequenceEqual(code))
+        {
+            shuffled = code.OrderBy(n => Rng.Next()).ToArray();
+        }
+        return shuffled;
+    }
+
+    private static int CountCorrectPlaces(int[] guess, int[] code)
+    {
+        int count = 0;
+        for (int i = 0; i < code.Length; i++)
+        {
+            if (guess[i] == code[i])
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static List<int[]> AllOrders(int[] digits)
+    {
+        List<int[]> result = new List<int[]>();
+        if (digits.Length == 1)
+        {
+            result.Add(new[] { digits[0] });
+            return result;
+        }
+
         for (int i = 0; i < digits.Length; i++)
         {
-            digits[i] = Rng.Next(0, 10);
+            int first = digits[i];
+            int[] rest = digits.Where((d, index) => index != i).ToArray();
+            foreach (int[] order in AllOrders(rest))
+            {
+                result.Add(new[] { first }.Concat(order).ToArray());
+            }
         }
-        return digits;
+        return result;
+    }
+
+    public static List<LockClue> BuildLockClues(int[] code)
+    {
+        List<int[]> allOrders = AllOrders(code);
+        List<int[]> candidates = new List<int[]>(allOrders);
+        List<LockClue> clues = new List<LockClue>();
+        int attempts = 0;
+
+        while (candidates.Count > 1 && attempts < 50)
+        {
+            attempts++;
+            int[]? bestGuess = null;
+            int bestWorst = int.MaxValue;
+
+            for (int t = 0; t < 40; t++)
+            {
+                int[] guess = allOrders[Rng.Next(allOrders.Count)];
+                if (guess.SequenceEqual(code))
+                {
+                    continue;
+                }
+
+                int worst = candidates
+                    .GroupBy(c => CountCorrectPlaces(guess, c))
+                    .Max(g => g.Count());
+
+                if (worst < bestWorst)
+                {
+                    bestWorst = worst;
+                    bestGuess = guess;
+                }
+            }
+
+            if (bestGuess == null || bestWorst >= candidates.Count)
+            {
+                continue;
+            }
+
+            int[] chosen = bestGuess;
+            int correct = CountCorrectPlaces(chosen, code);
+            clues.Add(new LockClue(string.Join(" ", chosen), correct));
+            candidates = candidates.Where(c => CountCorrectPlaces(chosen, c) == correct).ToList();
+        }
+
+        return clues;
     }
 
     public static KeywordQuestion GetKeywordQuestion()

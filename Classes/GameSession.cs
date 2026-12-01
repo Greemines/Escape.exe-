@@ -2,7 +2,7 @@
 
 public static class GameSession
 {
-    public const int TotalSeconds = 900;
+    public const int TotalSeconds = 600;
     public const int MaxHints = 3;
     public const int PenaltySeconds = 30;
     public const int WrongAnswersPerPenalty = 3;
@@ -14,6 +14,7 @@ public static class GameSession
     public static int HintsUsed { get; set; }
     public static int WrongAnswers { get; set; }
     public static int RoomsSolved { get; set; }
+    public static int[] ExitCode { get; set; } = new int[5];
     public static int[] Digits { get; set; } = new int[5];
 
     public static int TimeTaken => TotalSeconds - TimeLeft;
@@ -37,7 +38,8 @@ public static class GameSession
         HintsUsed = 0;
         WrongAnswers = 0;
         RoomsSolved = 0;
-        Digits = PuzzleBank.GenerateDigits();
+        ExitCode = PuzzleBank.GenerateExitCode();
+        Digits = PuzzleBank.ShuffleDigits(ExitCode);
         gameTimer.Start();
         TimeChanged?.Invoke();
     }

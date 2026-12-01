@@ -120,7 +120,7 @@
             lblDigits.Location = new Point(520, 400);
             lblDigits.Name = "lblDigits";
             lblDigits.Size = new Size(250, 30);
-            lblDigits.Text = "Code: _ _ _ _ _";
+            lblDigits.Text = "Found: _ _ _ _ _";
             lblDigits.TextAlign = ContentAlignment.MiddleRight;
 
             AutoScaleDimensions = new SizeF(7F, 15F);
