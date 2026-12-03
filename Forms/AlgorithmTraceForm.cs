@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class AlgorithmTraceForm : Form
+    public partial class AlgorithmTraceForm : GameWindow
     {
         private int[] numbers = new int[4];
         private int[] answer = new int[4];
@@ -78,7 +78,7 @@
             }
 
             UpdateHintButton();
-            MessageBox.Show("Go from left to right. Compare each pair of neighbours and swap them if the left one is bigger.\nThe first number of the answer is " + answer[0] + ".", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            GameDialog.Show("Go from left to right. Compare each pair of neighbours and swap them if the left one is bigger.\nThe first number of the answer is " + answer[0] + ".", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void txtAnswer_KeyDown(object? sender, KeyEventArgs e)
@@ -133,7 +133,7 @@
                 GameSession.RoomsSolved++;
                 UpdateDigits();
                 int digit = GameSession.Digits[GameSession.RoomsSolved - 1];
-                MessageBox.Show("Correct! The algorithm is traced.\nDigit found: " + digit, "Room 5 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GameDialog.Show("Correct! The algorithm is traced.\nDigit found: " + digit, "Room 5 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 GoTo(new FinalRoomForm());
             }
             else

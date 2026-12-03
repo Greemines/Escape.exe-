@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class FinalRoomForm : Form
+    public partial class FinalRoomForm : GameWindow
     {
         private string exitCode = "";
 
@@ -114,7 +114,7 @@
             {
                 GameSession.StopTimer();
                 GameSession.RoomsSolved++;
-                MessageBox.Show("ACCESS GRANTED!\nYou escaped the Cyber Vault!", "Escaped", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GameDialog.Show("ACCESS GRANTED!\nYou escaped the Cyber Vault!", "Escaped", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 GoTo(new ResultForm());
             }
             else

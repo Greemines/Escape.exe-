@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class BinaryDoorForm : Form
+    public partial class BinaryDoorForm : GameWindow
     {
         private int answer;
 
@@ -77,7 +77,7 @@
 
             UpdateHintButton();
             string evenOdd = answer % 2 == 0 ? "EVEN" : "ODD";
-            MessageBox.Show("From left to right the places are worth 8, 4, 2, 1.\nAdd the values where the door shows a 1.\nThe answer is an " + evenOdd + " number.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            GameDialog.Show("From left to right the places are worth 8, 4, 2, 1.\nAdd the values where the door shows a 1.\nThe answer is an " + evenOdd + " number.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void txtAnswer_KeyDown(object? sender, KeyEventArgs e)
@@ -118,7 +118,7 @@
                 GameSession.RoomsSolved++;
                 UpdateDigits();
                 int digit = GameSession.Digits[GameSession.RoomsSolved - 1];
-                MessageBox.Show("Correct! The door unlocks.\nDigit found: " + digit, "Room 1 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GameDialog.Show("Correct! The door unlocks.\nDigit found: " + digit, "Room 1 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 GoTo(new MissingKeywordForm());
             }
             else

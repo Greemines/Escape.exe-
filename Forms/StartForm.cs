@@ -1,6 +1,6 @@
 namespace EscapeExe
 {
-    public partial class StartForm : Form
+    public partial class StartForm : GameWindow
     {
         public StartForm()
         {
@@ -13,7 +13,7 @@ namespace EscapeExe
 
             if (string.IsNullOrEmpty(name))
             {
-                MessageBox.Show("Please enter your name to start.", "Name required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                GameDialog.Show("Please enter your name to start.", "Name required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtName.Focus();
                 return;
             }

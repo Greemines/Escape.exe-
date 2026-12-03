@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class MissingKeywordForm : Form
+    public partial class MissingKeywordForm : GameWindow
     {
         private KeywordQuestion question = null!;
 
@@ -79,7 +79,7 @@
 
             UpdateHintButton();
             string firstLetter = question.Answer.Substring(0, 1);
-            MessageBox.Show("The missing keyword starts with \"" + firstLetter + "\" and has " + question.Answer.Length + " letters.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            GameDialog.Show("The missing keyword starts with \"" + firstLetter + "\" and has " + question.Answer.Length + " letters.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnSubmit_Click(object sender, EventArgs e)
@@ -97,7 +97,7 @@
                 GameSession.RoomsSolved++;
                 UpdateDigits();
                 int digit = GameSession.Digits[GameSession.RoomsSolved - 1];
-                MessageBox.Show("Correct! The door unlocks.\nDigit found: " + digit, "Room 2 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GameDialog.Show("Correct! The door unlocks.\nDigit found: " + digit, "Room 2 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 GoTo(new CaesarCipherForm());
             }
             else

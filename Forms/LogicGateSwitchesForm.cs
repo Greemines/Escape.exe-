@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class LogicGateSwitchesForm : Form
+    public partial class LogicGateSwitchesForm : GameWindow
     {
         private LogicCircuit circuit = null!;
         private readonly Color lampOn = Color.FromArgb(0, 220, 130);
@@ -82,7 +82,7 @@
 
             UpdateHintButton();
             string state = circuit.Answer[0] ? "ON" : "OFF";
-            MessageBox.Show("Switch A should be " + state + ".\nNow work out B, C and D from the lamp formulas.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            GameDialog.Show("Switch A should be " + state + ".\nNow work out B, C and D from the lamp formulas.", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private bool[] GetLampStates()
@@ -127,7 +127,7 @@
                 GameSession.RoomsSolved++;
                 UpdateDigits();
                 int digit = GameSession.Digits[GameSession.RoomsSolved - 1];
-                MessageBox.Show("Correct! All lamps are green.\nDigit found: " + digit, "Room 4 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GameDialog.Show("Correct! All lamps are green.\nDigit found: " + digit, "Room 4 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 GoTo(new AlgorithmTraceForm());
             }
             else

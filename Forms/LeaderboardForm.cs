@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class LeaderboardForm : Form
+    public partial class LeaderboardForm : GameWindow
     {
         public LeaderboardForm()
         {

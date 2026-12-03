@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class CaesarCipherForm : Form
+    public partial class CaesarCipherForm : GameWindow
     {
         private string answer = "";
         private int shift;
@@ -87,7 +87,7 @@
             }
 
             UpdateHintButton();
-            MessageBox.Show("Move each letter BACK by " + shift + " in the alphabet.\nThe word has " + answer.Length + " letters and starts with \"" + answer.Substring(0, 1) + "\".", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            GameDialog.Show("Move each letter BACK by " + shift + " in the alphabet.\nThe word has " + answer.Length + " letters and starts with \"" + answer.Substring(0, 1) + "\".", "Hint (-50 points)", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void txtAnswer_KeyDown(object? sender, KeyEventArgs e)
@@ -128,7 +128,7 @@
                 GameSession.RoomsSolved++;
                 UpdateDigits();
                 int digit = GameSession.Digits[GameSession.RoomsSolved - 1];
-                MessageBox.Show("Correct! The cipher is cracked.\nDigit found: " + digit, "Room 3 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GameDialog.Show("Correct! The cipher is cracked.\nDigit found: " + digit, "Room 3 cleared", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 GoTo(new LogicGateSwitchesForm());
             }
             else

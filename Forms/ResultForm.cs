@@ -1,6 +1,6 @@
 ﻿namespace EscapeExe
 {
-    public partial class ResultForm : Form
+    public partial class ResultForm : GameWindow
     {
         private const int TotalRooms = 6;
 

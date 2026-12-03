@@ -43,7 +43,7 @@ public static class ScoreManager
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Your score could not be saved.\n" + ex.Message, "Save error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            GameDialog.Show("Your score could not be saved.\n" + ex.Message, "Save error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
