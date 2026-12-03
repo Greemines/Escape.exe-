@@ -37,9 +37,18 @@
             lblHints.Text = "Hints used: " + GameSession.HintsUsed + " / " + GameSession.MaxHints;
 
             int score = ScoreManager.CalculateScore();
-            lblScore.Text = "SCORE: " + score;
-
             ScoreManager.SaveCurrentResult();
+
+            if (ScoreManager.IsNewBest)
+            {
+                lblScore.Text = "SCORE: " + score + "   ★ NEW BEST!";
+                lblScore.ForeColor = Color.FromArgb(255, 215, 0);
+            }
+            else
+            {
+                lblScore.Text = "SCORE: " + score;
+                lblScore.ForeColor = Color.FromArgb(0, 255, 156);
+            }
         }
 
         private void btnPlayAgain_Click(object sender, EventArgs e)

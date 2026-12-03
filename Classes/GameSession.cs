@@ -10,6 +10,7 @@ public static class GameSession
     private static readonly System.Windows.Forms.Timer gameTimer = CreateTimer();
 
     public static string PlayerName { get; set; } = "";
+    public static string PlayerEmail { get; set; } = "";
     public static int TimeLeft { get; set; } = TotalSeconds;
     public static int HintsUsed { get; set; }
     public static int WrongAnswers { get; set; }
@@ -31,9 +32,10 @@ public static class GameSession
         return timer;
     }
 
-    public static void StartNewGame(string playerName)
+    public static void StartNewGame(string playerName, string playerEmail = "")
     {
         PlayerName = playerName;
+        PlayerEmail = playerEmail;
         TimeLeft = TotalSeconds;
         HintsUsed = 0;
         WrongAnswers = 0;
@@ -79,6 +81,7 @@ public static class GameSession
 
         if (WrongAnswers % WrongAnswersPerPenalty != 0)
         {
+            GameSounds.Wrong();
             return false;
         }
 
@@ -88,15 +91,22 @@ public static class GameSession
             TimeLeft = 0;
         }
 
+        GameSounds.Penalty();
         TimeChanged?.Invoke();
 
         if (TimeLeft == 0)
         {
-            gameTimer.Stop();
-            TimeUp?.Invoke();
+            EndGameByTimeUp();
         }
 
         return true;
+    }
+
+    private static void EndGameByTimeUp()
+    {
+        gameTimer.Stop();
+        GameSounds.GameOver();
+        TimeUp?.Invoke();
     }
 
     private static void GameTimer_Tick(object? sender, EventArgs e)
@@ -106,12 +116,16 @@ public static class GameSession
             TimeLeft--;
         }
 
+        if (TimeLeft == 60 || TimeLeft == 10)
+        {
+            GameSounds.Alarm();
+        }
+
         TimeChanged?.Invoke();
 
         if (TimeLeft <= 0)
         {
-            gameTimer.Stop();
-            TimeUp?.Invoke();
+            EndGameByTimeUp();
         }
     }
 }

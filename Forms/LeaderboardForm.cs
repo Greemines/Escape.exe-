@@ -2,6 +2,10 @@
 {
     public partial class LeaderboardForm : GameWindow
     {
+        private static readonly Color Gold = Color.FromArgb(255, 215, 0);
+        private static readonly Color Silver = Color.FromArgb(200, 205, 215);
+        private static readonly Color Bronze = Color.FromArgb(205, 127, 50);
+
         public LeaderboardForm()
         {
             InitializeComponent();
@@ -41,14 +45,14 @@
             dgvScores.Columns.Clear();
             dgvScores.Columns.Add("colRank", "#");
             dgvScores.Columns.Add("colName", "Player");
-            dgvScores.Columns.Add("colScore", "Score");
+            dgvScores.Columns.Add("colScore", "Best Score");
             dgvScores.Columns.Add("colTime", "Time");
             dgvScores.Columns.Add("colResult", "Result");
             dgvScores.Columns.Add("colDate", "Date");
 
-            dgvScores.Columns["colRank"].FillWeight = 40;
+            dgvScores.Columns["colRank"].FillWeight = 50;
             dgvScores.Columns["colName"].FillWeight = 130;
-            dgvScores.Columns["colScore"].FillWeight = 70;
+            dgvScores.Columns["colScore"].FillWeight = 80;
             dgvScores.Columns["colTime"].FillWeight = 70;
             dgvScores.Columns["colResult"].FillWeight = 90;
             dgvScores.Columns["colDate"].FillWeight = 90;
@@ -57,6 +61,40 @@
             {
                 column.SortMode = DataGridViewColumnSortMode.NotSortable;
             }
+        }
+
+        private static string RankText(int rank)
+        {
+            if (rank == 1)
+            {
+                return "1st";
+            }
+            if (rank == 2)
+            {
+                return "2nd";
+            }
+            if (rank == 3)
+            {
+                return "3rd";
+            }
+            return rank + "th";
+        }
+
+        private static Color? MedalColor(int rank)
+        {
+            if (rank == 1)
+            {
+                return Gold;
+            }
+            if (rank == 2)
+            {
+                return Silver;
+            }
+            if (rank == 3)
+            {
+                return Bronze;
+            }
+            return null;
         }
 
         private void LoadTopTen()
@@ -77,23 +115,38 @@
             for (int i = 0; i < topTen.Count; i++)
             {
                 ScoreEntry entry = topTen[i];
+                int rank = i + 1;
                 string result = entry.Escaped ? "Escaped" : "Game Over";
 
                 int row = dgvScores.Rows.Add(
-                    i + 1,
+                    RankText(rank),
                     entry.Name,
                     entry.Score,
                     GameSession.FormatTime(entry.TimeTakenSeconds),
                     result,
                     entry.Date.ToString("dd-MMM-yy"));
 
+                DataGridViewRow gridRow = dgvScores.Rows[row];
+                Color? medal = MedalColor(rank);
+
+                if (medal.HasValue)
+                {
+                    Font bold = new Font("Consolas", 11F, FontStyle.Bold);
+                    gridRow.Cells["colRank"].Style.ForeColor = medal.Value;
+                    gridRow.Cells["colRank"].Style.Font = bold;
+                    gridRow.Cells["colName"].Style.ForeColor = medal.Value;
+                    gridRow.Cells["colName"].Style.Font = bold;
+                    gridRow.Cells["colScore"].Style.ForeColor = medal.Value;
+                    gridRow.Cells["colScore"].Style.Font = bold;
+                }
+
                 if (entry.Escaped)
                 {
-                    dgvScores.Rows[row].Cells["colResult"].Style.ForeColor = Color.FromArgb(0, 255, 156);
+                    gridRow.Cells["colResult"].Style.ForeColor = Color.FromArgb(0, 255, 156);
                 }
                 else
                 {
-                    dgvScores.Rows[row].Cells["colResult"].Style.ForeColor = Color.FromArgb(255, 85, 85);
+                    gridRow.Cells["colResult"].Style.ForeColor = Color.FromArgb(255, 85, 85);
                 }
             }
 

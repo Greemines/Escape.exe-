@@ -46,7 +46,7 @@
 
             if (GameSession.TimeLeft <= 60)
             {
-                lblTime.ForeColor = Color.FromArgb(255, 85, 85);
+                lblTime.ForeColor = GameSession.TimeLeft % 2 == 0 ? Color.FromArgb(255, 85, 85) : Color.FromArgb(110, 30, 30);
             }
             else
             {
